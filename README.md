@@ -1,13 +1,14 @@
-# Hangman
+# hangman-game
 
-Hangman game with word frequency solver.
+Hangman word game engine
 
 ## Usage
 
 ```bash
-python3 hangman.py
+python3 hangman.py --help
 ```
 
-## License
+## Features
 
-MIT
+- Zero dependencies (Python 3.8+)
+- Single file implementation
