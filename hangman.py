@@ -1,31 +1,37 @@
-#!/usr/bin/env python3
-"""hangman - Hangman game engine."""
-import sys,argparse,json,random
-WORDS=["python","algorithm","computer","database","network","security","function","variable","compiler","interface","abstract","protocol","terminal","keyboard","monitor"]
-def play_auto(word,strategy="freq"):
-    freq="etaoinshrdlcumwfgypbvkjxqz"
-    guessed=set();wrong=0;max_wrong=6;state=["_"]*len(word)
-    moves=[]
-    for letter in freq:
-        if wrong>=max_wrong:break
-        if "_" not in state:break
-        guessed.add(letter)
-        if letter in word:
-            for i,c in enumerate(word):
-                if c==letter:state[i]=letter
-            moves.append({"guess":letter,"hit":True,"state":"".join(state)})
-        else:
-            wrong+=1;moves.append({"guess":letter,"hit":False,"wrong":wrong})
-    return {"word":word,"solved":"_" not in state,"wrong_guesses":wrong,"moves":moves}
+import argparse, random
+
+WORDS = "python algorithm binary compile debug execute function iterate lambda object pattern recursion structure variable abstract boolean".split()
+STAGES = [
+    "  +---+\n  |   |\n      |\n      |\n      |\n      |\n=========",
+    "  +---+\n  |   |\n  O   |\n      |\n      |\n      |\n=========",
+    "  +---+\n  |   |\n  O   |\n  |   |\n      |\n      |\n=========",
+    "  +---+\n  |   |\n  O   |\n /|   |\n      |\n      |\n=========",
+    "  +---+\n  |   |\n  O   |\n /|\\  |\n      |\n      |\n=========",
+    "  +---+\n  |   |\n  O   |\n /|\\  |\n /    |\n      |\n=========",
+    "  +---+\n  |   |\n  O   |\n /|\\  |\n / \\  |\n      |\n=========",
+]
+
 def main():
-    p=argparse.ArgumentParser(description="Hangman")
-    p.add_argument("--word",help="Word to guess")
-    p.add_argument("--games",type=int,default=1)
-    args=p.parse_args()
-    results=[]
-    for _ in range(args.games):
-        word=args.word or random.choice(WORDS)
-        results.append(play_auto(word.lower()))
-    wins=sum(1 for r in results if r["solved"])
-    print(json.dumps({"games":len(results),"wins":wins,"losses":len(results)-wins,"results":results[:5]},indent=2))
-if __name__=="__main__":main()
+    p = argparse.ArgumentParser(description="Hangman game")
+    p.add_argument("--word")
+    p.add_argument("--seed", type=int)
+    args = p.parse_args()
+    if args.seed: random.seed(args.seed)
+    word = (args.word or random.choice(WORDS)).lower()
+    guessed, wrong = set(), 0
+    while wrong < 6:
+        display = " ".join(c if c in guessed else "_" for c in word)
+        print(f"\n{STAGES[wrong]}\n\n  {display}\n")
+        if all(c in guessed for c in word):
+            print(f"You win! The word was: {word}"); return
+        try:
+            g = input("Guess: ").lower().strip()
+        except EOFError: break
+        if len(g) != 1 or not g.isalpha(): continue
+        if g in guessed: print("Already guessed!"); continue
+        guessed.add(g)
+        if g not in word: wrong += 1; print(f"Wrong! ({6-wrong} left)")
+    print(f"{STAGES[6]}\nYou lose! The word was: {word}")
+
+if __name__ == "__main__":
+    main()

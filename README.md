@@ -1,14 +1,9 @@
-# hangman-game
+# hangman-cli
 
-Hangman word game engine
+Hangman word guessing game. Zero-dependency, single-file Python CLI.
 
 ## Usage
 
 ```bash
 python3 hangman.py --help
 ```
-
-## Features
-
-- Zero dependencies (Python 3.8+)
-- Single file implementation
